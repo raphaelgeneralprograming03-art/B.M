@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simulador Quântico de Buraco de Minhoca</title>
-    <!-- Importação do Three.js para renderização 3D -->
-    <script src="https://cloudflare.com"></script>
+    <!-- Carregamento robusto e direto do Three.js -->
+    <script src="https://unpkg.com"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -29,7 +29,7 @@
             left: 0;
             z-index: 1;
         }
-        /* Painel HUD Superior - Telemetria */
+        /* HUD Superior */
         #hud-top {
             position: absolute;
             top: 15px;
@@ -56,7 +56,7 @@
             font-size: 1.1rem;
             text-shadow: 0 0 5px #00ffcc;
         }
-        /* Painel HUD Lateral - Diagnóstico da IA */
+        /* HUD Lateral */
         #hud-left {
             position: absolute;
             top: 120px;
@@ -81,7 +81,7 @@
             margin-bottom: 8px;
             line-height: 1.3;
         }
-        /* Painel de Controle Inferior - Nave B */
+        /* Painel de Controle */
         #control-panel {
             position: absolute;
             bottom: 20px;
@@ -130,7 +130,6 @@
             color: #444455;
             cursor: not-allowed;
         }
-        /* Status Central */
         #status-display {
             position: absolute;
             top: 45%;
@@ -148,10 +147,8 @@
 <body>
 
     <div id="canvas-container"></div>
-
     <div id="status-display">SISTEMA OFFLINE</div>
 
-    <!-- HUD de Telemetria Física -->
     <div id="hud-top">
         <div>
             <div class="hud-metric-title">RAIO / LARGURA</div>
@@ -171,7 +168,6 @@
         </div>
     </div>
 
-    <!-- HUD de Cálculos da IA -->
     <div id="hud-left">
         <h3>CÁLCULOS DA IA (BORDO)</h3>
         <div class="ia-log"><strong>MHD Flux:</strong> <span id="ia-mhd" style="color:#00ffcc">100%</span></div>
@@ -180,7 +176,6 @@
         <div class="ia-log" id="ia-status" style="margin-top:15px; color:#ffaa00; border-top:1px dashed #555; padding-top:5px;">Aguardando Ignição...</div>
     </div>
 
-    <!-- Painel de Controle Físico da Nave B -->
     <div id="control-panel">
         <div id="panel-title">PAINEL DE COMANDO INTEGRADO</div>
         <div class="btn-container">
@@ -190,10 +185,10 @@
     </div>
 
     <script>
-        // --- CONFIGURAÇÃO DO COGNITIVO E TELEMETRIA DA SIMULAÇÃO ---
+        // --- TELEMETRIA DA SIMULAÇÃO ---
         let sim = {
             tempo: 0,
-            fase: "IDLE", // IDLE, NAVE_A, NAVE_B
+            fase: "IDLE", 
             raio: 0.0,
             largura: 0.0,
             circunferencia: 0.0,
@@ -205,67 +200,46 @@
             sros: 0.0
         };
 
-        // --- APARATO REATIVO 3D (THREE.JS) ---
+        // --- MOTOR RENDERING 3D SEGURO ---
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x020208, 0.015);
+        scene.background = new THREE.Color(0x020208);
 
-        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.z = 30;
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(0, 0, 40);
 
         const renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
         container.appendChild(renderer.domElement);
 
-        // Geometria do Buraco de Minhoca (Túnel Cilíndrico)
-        const geometry = new THREE.CylinderGeometry(5, 5, 200, 32, 64, true);
-        
-        // Customização de Vértices para criar o efeito de funil espaço-temporal
-        const position = geometry.attributes.position;
-        for (let i = 0; i < position.count; i++) {
-            let y = position.getY(i);
-            // Aplica deformação assíncrona nas pontas para simular a curvatura M.A.S.M.
-            let radiusFactor = 1 + Math.pow(Math.abs(y) / 40, 2.5);
-            position.setX(i, position.getX(i) * radiusFactor);
-            position.setZ(i, position.getZ(i) * radiusFactor);
-        }
-        geometry.computeVertexNormals();
-
-        // Material Dinâmico Aramado (Wireframe de Malha Espaço-Tempo)
+        // Geometria nativa infalível: Formato de funil/toroide gravitacional
+        const geometry = new THREE.TorusGeometry(12, 4, 24, 70);
         const material = new THREE.MeshBasicMaterial({
             color: 0x0055ff,
             wireframe: true,
-            side: THREE.DoubleSide,
             transparent: true,
-            opacity: 0.4
+            opacity: 0.5
         });
-
         const wormhole = new THREE.Mesh(geometry, material);
-        wormhole.rotation.x = Math.PI / 2; // Alinha o túnel com a câmera
         scene.add(wormhole);
 
-        // Sistema de Partículas Internas de Plasma (MHD)
+        // Partículas de Plasma Energético (MHD)
+        const particleCount = 600;
         const particleGeo = new THREE.BufferGeometry();
-        const particleCount = 1200;
         const posArray = new Float32Array(particleCount * 3);
 
-        for(let i=0; i < particleCount*3; i+=3) {
-            posArray[i] = (Math.random() - 0.5) * 40;
-            posArray[i+1] = (Math.random() - 0.5) * 40;
-            posArray[i+2] = (Math.random() - 0.5) * 200;
+        for(let i=0; i < particleCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 60;
         }
         particleGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-        
         const particleMat = new THREE.PointsMaterial({
-            size: 0.15,
-            color: 0x00ffcc,
-            transparent: true,
-            opacity: 0.8
+            size: 0.3,
+            color: 0x00ffcc
         });
         const plasmaParticles = new THREE.Points(particleGeo, particleMat);
         scene.add(plasmaParticles);
 
-        // --- GERENCIAMENTO DE INTERRUPÇÃO E ENTRADA ---
+        // --- COMPORTAMENTO DA INTERFACE E EVENTOS ---
         const btnNaveA = document.getElementById('btn-nave-a');
         const btnNaveB = document.getElementById('btn-nave-b');
         const statusDisplay = document.getElementById('status-display');
@@ -284,5 +258,27 @@
             statusDisplay.style.color = "#3366ff";
         });
 
-        // --- LOOP MATEMÁTICO E MOTOR DE TELEMETRIA ---
+        // --- CÁLCULOS FÍSICOS DA IA ---
         function atualizarFisica() {
+            if (sim.fase === "NAVE_A") {
+                sim.tempo += 0.2;
+                if (sim.tempo <= 50) {
+                    sim.raio = (sim.tempo / 50.0) * 50.0;
+                    sim.temperatura = 2.73 + (1.2e9 * (1 - Math.exp(-sim.tempo / 10.0)));
+                    sim.pressao = (sim.tempo / 50.0) * 5.0;
+                    sim.mhd = 60.0 + (sim.tempo * 0.76);
+                    sim.masm = 100.0 - (sim.tempo * 0.2);
+                    sim.sros = 150.0 * Math.sin(sim.tempo / 5.0) + 200.0;
+                    document.getElementById('ia-status').innerText = "[MHD] Ajustando campos plasmáticos...";
+                } else {
+                    btnNaveB.disabled = false;
+                    statusDisplay.innerHTML = "AGUARDANDO NAVE B (PAINEL)";
+                    statusDisplay.style.color = "#ffaa00";
+                    document.getElementById('ia-status').innerText = "[SISTEMA] Estável. Pronto para expansão.";
+                }
+            } 
+            else if (sim.fase === "NAVE_B") {
+                if (sim.tempo < 100) {
+                    sim.tempo += 0.2;
+                    let fator = (sim.tempo - 50) / 50.0;
+                    sim.raio = 50.0 + (fator * 450.0);
