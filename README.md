@@ -3,282 +3,263 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulador Quântico de Buraco de Minhoca</title>
-    <!-- Carregamento robusto e direto do Three.js -->
-    <script src="https://unpkg.com"></script>
+    <title>Simulação: Abertura do Buraco de Minhoca</title>
     <style>
         * {
-            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            user-select: none;
+            box-sizing: border-box;
         }
+
         body, html {
+            width: 100%;
+            height: 100%;
             overflow: hidden;
-            width: 100%;
-            height: 100%;
             background-color: #020208;
-            font-family: 'Courier New', Courier, monospace;
-            color: #00ffcc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-        #canvas-container {
-            width: 100%;
-            height: 100%;
+
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #hud {
             position: absolute;
-            top: 0;
-            left: 0;
-            z-index: 1;
+            top: 20px;
+            left: 20px;
+            color: #4af2a1;
+            text-shadow: 0 0 5px rgba(74, 242, 161, 0.5);
+            pointer-events: none;
         }
-        /* HUD Superior */
-        #hud-top {
-            position: absolute;
-            top: 15px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 10;
-            background: rgba(2, 2, 15, 0.85);
-            border: 2px solid #00ffcc;
-            box-shadow: 0 0 15px rgba(0, 255, 204, 0.3);
-            padding: 15px;
-            border-radius: 8px;
-            display: grid;
-            grid-template-columns: repeat(4, 180px);
-            gap: 15px;
-            text-align: center;
-            font-size: 0.85rem;
-        }
-        .hud-metric-title {
-            color: #88aaff;
-            font-weight: bold;
+
+        h1 {
+            font-size: 1.2rem;
+            letter-spacing: 2px;
             margin-bottom: 5px;
         }
-        .hud-value {
-            font-size: 1.1rem;
-            text-shadow: 0 0 5px #00ffcc;
-        }
-        /* HUD Lateral */
-        #hud-left {
-            position: absolute;
-            top: 120px;
-            left: 15px;
-            z-index: 10;
-            background: rgba(2, 2, 15, 0.85);
-            border: 1px solid #ff0055;
-            padding: 15px;
-            border-radius: 6px;
-            width: 260px;
-            font-size: 0.8rem;
-        }
-        #hud-left h3 {
-            color: #ff0055;
-            margin-bottom: 10px;
-            text-align: center;
-            border-bottom: 1px solid #ff0055;
-            padding-bottom: 5px;
-        }
-        .ia-log {
-            color: #ffffff;
-            margin-bottom: 8px;
-            line-height: 1.3;
-        }
-        /* Painel de Controle */
-        #control-panel {
-            position: absolute;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 10;
-            background: rgba(5, 5, 20, 0.9);
-            border: 3px solid #3366ff;
-            box-shadow: 0 0 25px rgba(51, 102, 255, 0.4);
-            padding: 20px;
-            border-radius: 12px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 15px;
-        }
-        #panel-title {
-            color: #3366ff;
-            font-weight: bold;
-            font-size: 1rem;
-            text-transform: uppercase;
-        }
-        .btn-container {
-            display: flex;
-            gap: 20px;
-        }
-        .panel-btn {
-            background: #111133;
-            color: #3366ff;
-            border: 2px solid #3366ff;
-            padding: 10px 20px;
-            font-family: inherit;
+
+        #status {
             font-size: 0.9rem;
-            font-weight: bold;
-            cursor: pointer;
-            border-radius: 4px;
-            transition: all 0.2s ease;
-        }
-        .panel-btn:hover:not(:disabled) {
-            background: #3366ff;
-            color: #000;
-            box-shadow: 0 0 15px #3366ff;
-        }
-        .panel-btn:disabled {
-            border-color: #333344;
-            color: #444455;
-            cursor: not-allowed;
-        }
-        #status-display {
-            position: absolute;
-            top: 45%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 5;
-            font-size: 2rem;
-            font-weight: bold;
-            text-align: center;
-            pointer-events: none;
-            text-shadow: 0 0 10px rgba(0,255,204,0.8);
+            color: #88aaff;
         }
     </style>
 </head>
 <body>
 
-    <div id="canvas-container"></div>
-    <div id="status-display">SISTEMA OFFLINE</div>
-
-    <div id="hud-top">
-        <div>
-            <div class="hud-metric-title">RAIO / LARGURA</div>
-            <div id="val-dimensao" class="hud-value">0.0m / 0.0m</div>
-        </div>
-        <div>
-            <div class="hud-metric-title">CIRCUNFERÊNCIA</div>
-            <div id="val-circunferencia" class="hud-value">0.0m</div>
-        </div>
-        <div>
-            <div class="hud-metric-title">TEMPERATURA</div>
-            <div id="val-temperatura" class="hud-value">2.73 K</div>
-        </div>
-        <div>
-            <div class="hud-metric-title">PRESSÃO / COMPR.</div>
-            <div id="val-pressao-comp" class="hud-value">0 EPa / 1500m</div>
-        </div>
+    <div id="hud">
+        <h1>SISTEMA DE DOBRA CLASSE HORIZON</h1>
+        <div id="status">STATUS: Inicializando sequenciador...</div>
     </div>
 
-    <div id="hud-left">
-        <h3>CÁLCULOS DA IA (BORDO)</h3>
-        <div class="ia-log"><strong>MHD Flux:</strong> <span id="ia-mhd" style="color:#00ffcc">100%</span></div>
-        <div class="ia-log"><strong>M.A.S.M:</strong> <span id="ia-masm" style="color:#00ffcc">100%</span></div>
-        <div class="ia-log"><strong>SROS Shield:</strong> <span id="ia-sros" style="color:#00ffcc">0.0 TW</span></div>
-        <div class="ia-log" id="ia-status" style="margin-top:15px; color:#ffaa00; border-top:1px dashed #555; padding-top:5px;">Aguardando Ignição...</div>
-    </div>
-
-    <div id="control-panel">
-        <div id="panel-title">PAINEL DE COMANDO INTEGRADO</div>
-        <div class="btn-container">
-            <button id="btn-nave-a" class="panel-btn">IGNIÇÃO NAVE A</button>
-            <button id="btn-nave-b" class="panel-btn" disabled>AMPLIAR PORTAL (NAVE B)</button>
-        </div>
-    </div>
+    <canvas id="simulador"></canvas>
 
     <script>
-        // --- TELEMETRIA DA SIMULAÇÃO ---
-        let sim = {
-            tempo: 0,
-            fase: "IDLE", 
-            raio: 0.0,
-            largura: 0.0,
-            circunferencia: 0.0,
-            temperatura: 2.73,
-            pressao: 0.0,
-            comprimento: 1500.0,
-            mhd: 100.0,
-            masm: 100.0,
-            sros: 0.0
-        };
+        const canvas = document.getElementById('simulador');
+        const ctx = canvas.getContext('2d');
+        const statusTxt = document.getElementById('status');
 
-        // --- MOTOR RENDERING 3D SEGURO ---
-        const container = document.getElementById('canvas-container');
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x020208);
-
-        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.set(0, 0, 40);
-
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        container.appendChild(renderer.domElement);
-
-        // Geometria nativa infalível: Formato de funil/toroide gravitacional
-        const geometry = new THREE.TorusGeometry(12, 4, 24, 70);
-        const material = new THREE.MeshBasicMaterial({
-            color: 0x0055ff,
-            wireframe: true,
-            transparent: true,
-            opacity: 0.5
-        });
-        const wormhole = new THREE.Mesh(geometry, material);
-        scene.add(wormhole);
-
-        // Partículas de Plasma Energético (MHD)
-        const particleCount = 600;
-        const particleGeo = new THREE.BufferGeometry();
-        const posArray = new Float32Array(particleCount * 3);
-
-        for(let i=0; i < particleCount * 3; i++) {
-            posArray[i] = (Math.random() - 0.5) * 60;
+        // Ajusta o tamanho do canvas para a tela cheia
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
         }
-        particleGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-        const particleMat = new THREE.PointsMaterial({
-            size: 0.3,
-            color: 0x00ffcc
-        });
-        const plasmaParticles = new THREE.Points(particleGeo, particleMat);
-        scene.add(plasmaParticles);
+        window.addEventListener('resize', resize);
+        resize();
 
-        // --- COMPORTAMENTO DA INTERFACE E EVENTOS ---
-        const btnNaveA = document.getElementById('btn-nave-a');
-        const btnNaveB = document.getElementById('btn-nave-b');
-        const statusDisplay = document.getElementById('status-display');
+        // Parâmetros Centrais
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        
+        // Estado da animação: 0 = Disparo, 1 = Singularidade/Fenda, 2 = Expansão, 3 = Estabilizado
+        let fase = 0; 
+        let tempoFase = 0;
 
-        btnNaveA.addEventListener('click', () => {
-            sim.fase = "NAVE_A";
-            btnNaveA.disabled = true;
-            statusDisplay.innerHTML = "NAVE A: ABRINDO PORTAL";
-            statusDisplay.style.color = "#00ffcc";
-        });
+        // Propriedades dos elementos da cena
+        const naves = [
+            { angulo: 0, raioOrbita: 250 },
+            { angulo: (2 * Math.PI) / 3, raioOrbita: 250 },
+            { angulo: (4 * Math.PI) / 3, raioOrbita: 250 }
+        ];
 
-        btnNaveB.addEventListener('click', () => {
-            sim.fase = "NAVE_B";
-            btnNaveB.disabled = true;
-            statusDisplay.innerHTML = "NAVE B: EXPANDINDO HORIZONTE";
-            statusDisplay.style.color = "#3366ff";
-        });
+        let wormholeRaio = 0;
+        let feixeIntensidade = 0;
+        let corFeixe = 'rgba(0, 100, 255, '; // Começa azul
 
-        // --- CÁLCULOS FÍSICOS DA IA ---
-        function atualizarFisica() {
-            if (sim.fase === "NAVE_A") {
-                sim.tempo += 0.2;
-                if (sim.tempo <= 50) {
-                    sim.raio = (sim.tempo / 50.0) * 50.0;
-                    sim.temperatura = 2.73 + (1.2e9 * (1 - Math.exp(-sim.tempo / 10.0)));
-                    sim.pressao = (sim.tempo / 50.0) * 5.0;
-                    sim.mhd = 60.0 + (sim.tempo * 0.76);
-                    sim.masm = 100.0 - (sim.tempo * 0.2);
-                    sim.sros = 150.0 * Math.sin(sim.tempo / 5.0) + 200.0;
-                    document.getElementById('ia-status').innerText = "[MHD] Ajustando campos plasmáticos...";
-                } else {
-                    btnNaveB.disabled = false;
-                    statusDisplay.innerHTML = "AGUARDANDO NAVE B (PAINEL)";
-                    statusDisplay.style.color = "#ffaa00";
-                    document.getElementById('ia-status').innerText = "[SISTEMA] Estável. Pronto para expansão.";
+        // Estrelas de fundo estáticas
+        const estrelas = [];
+        for (let i = 0; i < 150; i++) {
+            estrelas.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                tamanho: Math.random() * 1.5,
+                brilho: Math.random()
+            });
+        }
+
+        // Loop Principal de Renderização e Lógica
+        function animar() {
+            // Limpa a tela criando um leve rastro (efeito de pós-brilho no espaço)
+            ctx.fillStyle = 'rgba(2, 2, 8, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            tempoFase++;
+
+            // Desenha estrelas de fundo
+            ctx.fillStyle = '#ffffff';
+            estrelas.forEach(est => {
+                ctx.globalAlpha = 0.5 + Math.sin(tempoFase * 0.05 + est.brilho * 10) * 0.5;
+                ctx.fillRect(est.x, est.y, est.tamanho, est.tamanho);
+            });
+            ctx.globalAlpha = 1.0; // Reseta transparência
+
+            // --- MÁQUINA DE ESTADOS DA SIMULAÇÃO ---
+            if (fase === 0) {
+                statusTxt.innerText = "STATUS: Disparando feixes de antimatéria sincronizados...";
+                if (feixeIntensidade < 1) feixeIntensidade += 0.01;
+                
+                if (tempoFase > 120) { 
+                    fase = 1; 
+                    tempoFase = 0; 
                 }
             } 
-            else if (sim.fase === "NAVE_B") {
-                if (sim.tempo < 100) {
-                    sim.tempo += 0.2;
-                    let fator = (sim.tempo - 50) / 50.0;
-                    sim.raio = 50.0 + (fator * 450.0);
+            else if (fase === 1) {
+                statusTxt.innerText = "STATUS: Singularidade criada. Iniciando fenda magnética...";
+                corFeixe = 'rgba(150, 0, 255, '; // Muda para violeta
+                
+                if (tempoFase > 100) { 
+                    fase = 2; 
+                    tempoFase = 0; 
+                }
+            } 
+            else if (fase === 2) {
+                statusTxt.innerText = "STATUS: Afastamento coordenado. Expandindo horizonte de eventos...";
+                
+                // Afasta as naves e expande o buraco de minhoca
+                naves.forEach(n => n.raioOrbita += 1.2);
+                if (wormholeRaio < 160) wormholeRaio += 1.5;
+                
+                if (tempoFase > 150) { 
+                    fase = 3; 
+                    tempoFase = 0; 
+                }
+            } 
+            else if (fase === 3) {
+                statusTxt.innerText = "STATUS: Buraco de minhoca estabilizado. Passagem aberta.";
+                // Reduz sutilmente a intensidade dos feixes mantenedores
+                if (feixeIntensidade > 0.4) feixeIntensidade -= 0.005; 
+            }
+
+            // --- RENDERIZAÇÃO DOS ELEMENTOS ---
+
+            // 1. Desenha o Buraco de Minhoca / Singularidade
+            if (fase === 1) {
+                // Desenha o pequeno ponto negro / fresta de luz inicial
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = "#ffffff";
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                ctx.ellipse(cx, cy, 8, 2, tempoFase * 0.05, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                ctx.fillStyle = "#000000";
+                ctx.beginPath();
+                ctx.arc(cx, cy, 3, 0, 2 * Math.PI);
+                ctx.fill();
+            } 
+            else if (fase >= 2) {
+                // Efeito visual do horizonte de eventos expandido
+                ctx.shadowBlur = 40;
+                ctx.shadowColor = "rgba(130, 0, 255, 0.6)";
+                
+                // Distorção externa do espaço (Lente Gravitacional)
+                let gradExt = ctx.createRadialGradient(cx, cy, wormholeRaio, cx, cy, wormholeRaio + 60);
+                gradExt.addColorStop(0, 'rgba(150, 50, 255, 0.5)');
+                gradExt.addColorStop(0.2, 'rgba(0, 100, 255, 0.2)');
+                gradExt.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = gradExt;
+                ctx.beginPath();
+                ctx.arc(cx, cy, wormholeRaio + 60, 0, 2 * Math.PI);
+                ctx.fill();
+
+                // Centro Negro Absoluto da Singularidade
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = "#000000";
+                ctx.beginPath();
+                ctx.arc(cx, cy, wormholeRaio, 0, 2 * Math.PI);
+                ctx.fill();
+
+                // Anel de brilho interno estabilizado
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+                ctx.lineWidth = 3;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = "#ffffff";
+                ctx.beginPath();
+                ctx.arc(cx, cy, wormholeRaio, 0, 2 * Math.PI);
+                ctx.stroke();
+            }
+            ctx.shadowBlur = 0; // Limpa efeitos de sombra para os próximos desenhos
+
+            // 2. Desenha as Naves e os Feixes de Energia
+            naves.forEach(nave => {
+                // Rotaciona as naves levemente ao longo do tempo para dar dinamismo dinâmico
+                let anguloAtual = nave.angulo + (tempoFase * 0.002);
+                let nx = cx + Math.cos(anguloAtual) * nave.raioOrbita;
+                let ny = cy + Math.sin(anguloAtual) * nave.raioOrbita;
+
+                // Desenha o feixe de energia se estiver ativo
+                if (feixeIntensidade > 0) {
+                    ctx.strokeStyle = corFeixe + feixeIntensidade + ')';
+                    ctx.lineWidth = fase === 1 ? 5 + Math.sin(tempoFase * 0.5) * 2 : 4;
+                    ctx.beginPath();
+                    
+                    if (fase >= 2) {
+                        // Na fase de expansão os feixes se fixam nas bordas externas do buraco
+                        let bx = cx + Math.cos(anguloAtual) * wormholeRaio;
+                        let by = cy + Math.sin(anguloAtual) * wormholeRaio;
+                        ctx.moveTo(nx, ny);
+                        ctx.lineTo(bx, by);
+                    } else {
+                        // No início os feixes convergem exatamente no centro exato
+                        ctx.moveTo(nx, ny);
+                        ctx.lineTo(cx, cy);
+                    }
+                    ctx.stroke();
+                }
+
+                // Desenha a estrutura da Nave (Cruzador Horizon)
+                ctx.save();
+                ctx.translate(nx, ny);
+                ctx.rotate(anguloAtual + Math.PI); // Aponta a proa da nave para o centro
+
+                // Corpo da Nave
+                ctx.fillStyle = '#3a3d52';
+                ctx.beginPath();
+                ctx.moveTo(0, -15);  // Proa
+                ctx.lineTo(-10, 15); // Asa Esquerda
+                ctx.lineTo(0, 8);    // Popa interna
+                ctx.lineTo(10, 15);  // Asa Direita
+                ctx.closePath();
+                ctx.fill();
+
+                // Detalhes metálicos e luzes de energia
+                ctx.fillStyle = '#5c6180';
+                ctx.fillRect(-3, 0, 6, 5);
+
+                ctx.fillStyle = corFeixe + '1)';
+                ctx.beginPath();
+                ctx.arc(0, -12, 2, 0, 2 * Math.PI); // Luz do projetor na proa
+                ctx.fill();
+
+                ctx.restore();
+            });
+
+            requestAnimationFrame(animar);
+        }
+
+        // Inicia a execução do código
+        animar();
+    </script>
+</body>
+</html>
